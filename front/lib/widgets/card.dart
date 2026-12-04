@@ -6,6 +6,7 @@ class Card extends StatelessWidget {
   final String badge;
   final Color color;
   final int offerCount;
+  final int? score;
   final VoidCallback? onTap;
 
   const Card({
@@ -15,11 +16,14 @@ class Card extends StatelessWidget {
     required this.badge,
     required this.color,
     this.offerCount = 0,
+    this.score,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final score = this.score;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
@@ -51,6 +55,13 @@ class Card extends StatelessWidget {
                   ],
                 ),
               ),
+              if (score != null) ...[
+                Text(
+                  '$score/10',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(width: 12),
+              ],
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(

@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-class RatingField extends StatelessWidget {
+class RatingSlider extends StatelessWidget {
   final int value;
   final Color color;
   final ValueChanged<int> onChanged;
 
-  const RatingField({
+  const RatingSlider({
     super.key,
     required this.value,
     required this.color,

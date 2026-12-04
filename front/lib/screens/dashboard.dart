@@ -4,6 +4,7 @@ import '../fake_data/example_data.dart';
 import '../models/application.dart';
 import '../models/company.dart';
 import '../models/offer.dart';
+import '../rating.dart';
 import '../style_constants.dart';
 import '../widgets/card.dart';
 import '../widgets/search_column.dart';
@@ -18,6 +19,12 @@ int countOffers(int companyId) {
 
 String offersLabel(int count) {
   return count > 1 ? '$count offres' : '$count offre';
+}
+
+int compareByScore(Card a, Card b) {
+  final byScore = (b.score ?? 0).compareTo(a.score ?? 0);
+  if (byScore != 0) return byScore;
+  return a.title.toLowerCase().compareTo(b.title.toLowerCase());
 }
 
 class DashboardPage extends StatefulWidget {
@@ -75,6 +82,7 @@ class _DashboardPageState extends State<DashboardPage> {
           subtitle: offer.company.name,
           badge: offer.application?.status ?? noApplication,
           color: blue,
+          score: offerScore(offer),
           onTap: () => openOffer(offer),
         ),
     ];
@@ -92,6 +100,7 @@ class _DashboardPageState extends State<DashboardPage> {
           badge: offersLabel(countOffers(company.id)),
           color: green,
           offerCount: countOffers(company.id),
+          score: companyScore(company),
           onTap: () => openCompany(company),
         ),
     ];
@@ -105,6 +114,7 @@ class _DashboardPageState extends State<DashboardPage> {
       cards: buildOfferCards(),
       badgeOptions: applicationStatuses,
       sortOptions: {
+        'Note (décroissante)': compareByScore,
         'Titre (A → Z)': (a, b) =>
             a.title.toLowerCase().compareTo(b.title.toLowerCase()),
         'Entreprise (A → Z)': (a, b) =>
@@ -118,6 +128,7 @@ class _DashboardPageState extends State<DashboardPage> {
       cards: buildCompanyCards(),
       filterByOfferCount: true,
       sortOptions: {
+        'Note (décroissante)': compareByScore,
         'Nom (A → Z)': (a, b) =>
             a.title.toLowerCase().compareTo(b.title.toLowerCase()),
         "Nombre d'offres (décroissant)": (a, b) {

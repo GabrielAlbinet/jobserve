@@ -6,7 +6,7 @@ import '../fake_data/example_data.dart';
 import '../models/company.dart';
 import '../models/offer.dart';
 import '../style_constants.dart';
-import '../widgets/rating_field.dart';
+import '../widgets/rating_slider.dart';
 
 class OfferFormPage extends StatefulWidget {
   final Offer? offer;
@@ -138,7 +138,7 @@ class _OfferFormPageState extends State<OfferFormPage> {
             },
           ),
           const SizedBox(height: 16),
-          RatingField(
+          RatingSlider(
             value: rating,
             color: blue,
             onChanged: (value) => setState(() => rating = value),

@@ -4,6 +4,7 @@ import '../fake_data/example_data.dart';
 import '../models/application.dart';
 import '../models/company.dart';
 import '../models/offer.dart';
+import '../rating.dart';
 import '../style_constants.dart';
 import '../widgets/card.dart';
 import '../widgets/confirmation.dart';
@@ -71,6 +72,7 @@ class _CompanyDetailPageState extends State<CompanyDetailPage> {
   Widget build(BuildContext context) {
     final company = widget.company;
     final offersOfCompany = companyOffers();
+    final score = companyScore(company);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -80,6 +82,10 @@ class _CompanyDetailPageState extends State<CompanyDetailPage> {
         children: [
           Info(label: 'Nom', value: company.name),
           Info(label: 'Ville', value: company.city ?? 'Ville non renseignée'),
+          Info(
+            label: 'Note (meilleure offre)',
+            value: score == null ? '—' : '$score / 10',
+          ),
           Info(label: 'Entreprise créée le', value: formatDate(company.createdAt)),
           Info(label: "Nombre d'offres", value: '${offersOfCompany.length}'),
           const SizedBox(height: 16),

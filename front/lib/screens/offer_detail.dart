@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../fake_data/example_data.dart';
 import '../models/application.dart';
 import '../models/offer.dart';
+import '../rating.dart';
 import '../style_constants.dart';
 import '../widgets/confirmation.dart';
 import '../widgets/info.dart';
@@ -24,6 +25,14 @@ String formatDate(DateTime date) {
 
 String yesNo(bool value) {
   return value ? 'Oui' : 'Non';
+}
+
+String bonusLabel(Offer offer) {
+  final parts = [
+    if (offer.hasConnection) 'contact +1',
+    if (offer.application != null) 'candidature envoyée +1',
+  ];
+  return parts.isEmpty ? 'Aucun' : parts.join(', ');
 }
 
 class OfferDetailPage extends StatefulWidget {
@@ -77,7 +86,9 @@ class _OfferDetailPageState extends State<OfferDetailPage> {
         children: [
           Info(label: 'Entreprise', value: offer.company.name),
           Info(label: 'Ville', value: offer.company.city ?? 'Ville non renseignée'),
-          Info(label: 'Note', value: '${offer.rating} / 10'),
+          Info(label: 'Note saisie', value: '${offer.rating} / 10'),
+          Info(label: 'Bonus', value: bonusLabel(offer)),
+          Info(label: 'Note finale', value: '${offerScore(offer)} / 10'),
           Info(label: 'Probabilité', value: probabilityLabels[offer.probability - 1]),
           Info(label: 'Offre spontanée', value: yesNo(offer.isSpeculative)),
           Info(label: "Contact dans l'entreprise", value: yesNo(offer.hasConnection)),
