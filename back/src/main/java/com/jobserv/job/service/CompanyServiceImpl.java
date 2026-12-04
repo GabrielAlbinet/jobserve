@@ -2,6 +2,7 @@ package com.jobserv.job.service;
 
 import com.jobserv.job.dto.CompanyDTO;
 import com.jobserv.job.entity.Company;
+import com.jobserv.job.repository.CompanyRepository;
 import com.jobserv.job.service.interfaces.ICompanyService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -11,9 +12,12 @@ import java.util.List;
 @Service
 @AllArgsConstructor
 public class CompanyServiceImpl implements ICompanyService {
+
+    private CompanyRepository companyRepository;
+
     @Override
     public List<Company> getCollection() {
-        return List.of();
+        return companyRepository.findAll();
     }
 
     @Override
@@ -28,7 +32,7 @@ public class CompanyServiceImpl implements ICompanyService {
 
     @Override
     public Company getById(String id) {
-        return null;
+        return companyRepository.findById(Long.parseLong(id)).orElse(null);
     }
 
     @Override
