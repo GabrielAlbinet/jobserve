@@ -8,7 +8,9 @@ import '../style_constants.dart';
 import '../widgets/card.dart';
 import '../widgets/search_column.dart';
 import 'company_detail.dart';
+import 'company_form.dart';
 import 'offer_detail.dart';
+import 'offer_form.dart';
 
 int countOffers(int companyId) {
   return offers.where((offer) => offer.company.id == companyId).length;
@@ -41,6 +43,22 @@ class _DashboardPageState extends State<DashboardPage> {
       MaterialPageRoute(
         builder: (context) => CompanyDetailPage(company: company),
       ),
+    );
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  Future<void> openCompanyForm() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (context) => const CompanyFormPage()),
+    );
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  Future<void> openOfferForm() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (context) => const OfferFormPage()),
     );
     if (!mounted) return;
     setState(() {});
@@ -116,12 +134,12 @@ class _DashboardPageState extends State<DashboardPage> {
       children: [
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: green),
-          onPressed: () {},
+          onPressed: openCompanyForm,
           child: const Text('Ajouter une entreprise'),
         ),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: blue),
-          onPressed: () {},
+          onPressed: openOfferForm,
           child: const Text('Ajouter une offre'),
         ),
         OutlinedButton(
