@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../fake_data/example_data.dart';
 import '../models/application.dart';
 import '../models/offer.dart';
 import '../style_constants.dart';
+import '../widgets/confirmation.dart';
 import '../widgets/info.dart';
 import 'offer_form.dart';
 
@@ -44,6 +46,24 @@ class _OfferDetailPageState extends State<OfferDetailPage> {
     setState(() {});
   }
 
+  Future<void> delete() async {
+    final message = widget.offer.application == null
+        ? 'Cette action est définitive.'
+        : 'Sa candidature sera aussi supprimée. Cette action est définitive.';
+
+    final confirmed = await confirmDeletion(
+      context,
+      title: 'Supprimer ${widget.offer.title} ?',
+      message: message,
+    );
+    if (!confirmed) return;
+
+    offers.remove(widget.offer);
+
+    if (!mounted) return;
+    Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     final offer = widget.offer;
@@ -71,13 +91,24 @@ class _OfferDetailPageState extends State<OfferDetailPage> {
           Info(label: 'Offre créée le', value: formatDate(offer.createdAt)),
           Info(label: 'Dernière mise à jour', value: formatDate(offer.lastUpdatedAt)),
           const SizedBox(height: 16),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: blue),
-              onPressed: edit,
-              child: const Text("Modifier l'offre"),
-            ),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: blue),
+                onPressed: edit,
+                child: const Text("Modifier l'offre"),
+              ),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.red,
+                  side: const BorderSide(color: Colors.red),
+                ),
+                onPressed: delete,
+                child: const Text("Supprimer l'offre"),
+              ),
+            ],
           ),
         ],
       ),
