@@ -13,3 +13,16 @@ class Application {
     required this.lastUpdatedAt,
   });
 }
+
+const noApplication = 'Pas de candidature';
+
+const applicationStatuses = [
+  noApplication,
+  'Postulé',
+  'Relancé',
+  'Entretien',
+  'Offre reçue',
+  'Accepté',
+  'Refusé',
+  'Abandonné',
+];

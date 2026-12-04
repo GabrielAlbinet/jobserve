@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart' hide Card;
 import '../fake_data/example_data.dart';
+import '../models/application.dart';
 import '../style_constants.dart';
 import '../widgets/card.dart';
 import '../widgets/search_column.dart';
@@ -25,7 +26,7 @@ List<Card> buildOfferCards() {
       Card(
         title: offer.title,
         subtitle: offer.company.name,
-        badge: offer.application?.status ?? 'Pas de candidature',
+        badge: offer.application?.status ?? noApplication,
         color: blue,
       ),
     );
@@ -46,6 +47,7 @@ List<Card> buildCompanyCards() {
         subtitle: company.city ?? 'Ville non renseignée',
         badge: offersLabel(count),
         color: green,
+        offerCount: count,
       ),
     );
   }
@@ -63,11 +65,13 @@ class DashboardPage extends StatelessWidget {
       label: 'Offres',
       color: blue,
       cards: buildOfferCards(),
+      badgeOptions: applicationStatuses,
     );
     final companiesColumn = SearchColumn(
       label: 'Entreprises',
       color: green,
       cards: buildCompanyCards(),
+      filterByOfferCount: true,
     );
 
     final buttons = Wrap(

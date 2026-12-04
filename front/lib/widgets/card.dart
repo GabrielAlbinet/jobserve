@@ -5,6 +5,7 @@ class Card extends StatelessWidget {
   final String subtitle;
   final String badge;
   final Color color;
+  final int offerCount;
 
   const Card({
     super.key,
@@ -12,6 +13,7 @@ class Card extends StatelessWidget {
     required this.subtitle,
     required this.badge,
     required this.color,
+    this.offerCount = 0,
   });
 
   @override
