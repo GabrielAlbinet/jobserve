@@ -1,14 +1,15 @@
 import 'package:material_ui/material_ui.dart' hide Card;
+
 import '../fake_data/example_data.dart';
 import '../style_constants.dart';
 import '../widgets/card.dart';
+import 'application_form.dart';
 import 'offer_detail.dart';
 
 List<Card> buildApplicationCards(BuildContext context) {
-  final cards = <Card>[];
-  for (final offer in offers) {
-    if (offer.application != null) {
-      cards.add(
+  return [
+    for (final offer in offers)
+      if (offer.application != null)
         Card(
           title: offer.title,
           subtitle: offer.company.name,
@@ -22,14 +23,24 @@ List<Card> buildApplicationCards(BuildContext context) {
             );
           },
         ),
-      );
-    }
-  }
-  return cards;
+  ];
 }
 
-class ApplicationsPage extends StatelessWidget {
+class ApplicationsPage extends StatefulWidget {
   const ApplicationsPage({super.key});
+
+  @override
+  State<ApplicationsPage> createState() => _ApplicationsPageState();
+}
+
+class _ApplicationsPageState extends State<ApplicationsPage> {
+  Future<void> openForm() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (context) => const ApplicationFormPage()),
+    );
+    if (!mounted) return;
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,11 +51,13 @@ class ApplicationsPage extends StatelessWidget {
         children: [
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: blue),
-            onPressed: () {},
+            onPressed: openForm,
             child: const Text('Ajouter une candidature'),
           ),
           const SizedBox(height: margin),
-          Expanded(child: ListView(children: buildApplicationCards(context))),
+          Expanded(
+            child: ListView(children: buildApplicationCards(context)),
+          ),
         ],
       ),
     );
