@@ -16,8 +16,11 @@ String offersLabel(int count) {
 }
 
 List<Card> buildOfferCards() {
+  final sortedOffers = List.of(offers);
+  sortedOffers.sort((a, b) => b.lastUpdatedAt.compareTo(a.lastUpdatedAt));
+
   final cards = <Card>[];
-  for (final offer in offers) {
+  for (final offer in sortedOffers) {
     cards.add(
       Card(
         title: offer.title,
@@ -31,8 +34,11 @@ List<Card> buildOfferCards() {
 }
 
 List<Card> buildCompanyCards() {
+  final sortedCompanies = List.of(companies);
+  sortedCompanies.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
   final cards = <Card>[];
-  for (final company in companies) {
+  for (final company in sortedCompanies) {
     final count = countOffers(company.id);
     cards.add(
       Card(
