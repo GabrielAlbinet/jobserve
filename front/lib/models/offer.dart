@@ -5,7 +5,7 @@ class Offer {
   final int id;
   String title;
   Company company;
-  final int rating;
+  int rating;
   final int probability;
   bool isSpeculative;
   bool hasConnection;

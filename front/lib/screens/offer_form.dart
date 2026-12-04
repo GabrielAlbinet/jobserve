@@ -6,6 +6,7 @@ import '../fake_data/example_data.dart';
 import '../models/company.dart';
 import '../models/offer.dart';
 import '../style_constants.dart';
+import '../widgets/rating_field.dart';
 
 class OfferFormPage extends StatefulWidget {
   final Offer? offer;
@@ -19,6 +20,7 @@ class OfferFormPage extends StatefulWidget {
 class _OfferFormPageState extends State<OfferFormPage> {
   late final TextEditingController titleController;
   Company? selectedCompany;
+  late int rating;
   late bool isSpeculative;
   late bool hasConnection;
   late bool hasCorrectDiplomaLevel;
@@ -30,6 +32,7 @@ class _OfferFormPageState extends State<OfferFormPage> {
     final offer = widget.offer;
     titleController = TextEditingController(text: offer?.title);
     selectedCompany = offer?.company;
+    rating = offer?.rating ?? 5;
     isSpeculative = offer?.isSpeculative ?? false;
     hasConnection = offer?.hasConnection ?? false;
     hasCorrectDiplomaLevel = offer?.hasCorrectDiplomaLevel ?? false;
@@ -60,7 +63,7 @@ class _OfferFormPageState extends State<OfferFormPage> {
           id: nextOfferId(),
           title: title,
           company: company,
-          rating: 5,
+          rating: rating,
           probability: 1,
           isSpeculative: isSpeculative,
           hasConnection: hasConnection,
@@ -73,6 +76,7 @@ class _OfferFormPageState extends State<OfferFormPage> {
     } else {
       existing.title = title;
       existing.company = company;
+      existing.rating = rating;
       existing.isSpeculative = isSpeculative;
       existing.hasConnection = hasConnection;
       existing.hasCorrectDiplomaLevel = hasCorrectDiplomaLevel;
@@ -133,7 +137,12 @@ class _OfferFormPageState extends State<OfferFormPage> {
               });
             },
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 16),
+          RatingField(
+            value: rating,
+            color: blue,
+            onChanged: (value) => setState(() => rating = value),
+          ),
           buildSwitch(
             'Offre spontanée',
             isSpeculative,
