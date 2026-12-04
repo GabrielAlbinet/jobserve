@@ -73,6 +73,12 @@ class DashboardPage extends StatelessWidget {
       color: blue,
       cards: buildOfferCards(context),
       badgeOptions: applicationStatuses,
+      sortOptions: {
+        'Titre (A → Z)': (a, b) =>
+            a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+        'Entreprise (A → Z)': (a, b) =>
+            a.subtitle.toLowerCase().compareTo(b.subtitle.toLowerCase()),
+      },
     );
 
     final companiesColumn = SearchColumn(
@@ -80,6 +86,15 @@ class DashboardPage extends StatelessWidget {
       color: green,
       cards: buildCompanyCards(context),
       filterByOfferCount: true,
+      sortOptions: {
+        'Nom (A → Z)': (a, b) =>
+            a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+        "Nombre d'offres (décroissant)": (a, b) {
+          final byCount = b.offerCount.compareTo(a.offerCount);
+          if (byCount != 0) return byCount;
+          return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+        },
+      },
     );
 
     final buttons = Wrap(

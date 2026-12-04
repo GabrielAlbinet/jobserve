@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart' hide Card;
+
 import 'card.dart';
 
 class SearchColumn extends StatefulWidget {
@@ -7,6 +8,7 @@ class SearchColumn extends StatefulWidget {
   final List<Card> cards;
   final List<String> badgeOptions;
   final bool filterByOfferCount;
+  final Map<String, int Function(Card, Card)> sortOptions;
 
   const SearchColumn({
     super.key,
@@ -15,6 +17,7 @@ class SearchColumn extends StatefulWidget {
     required this.cards,
     this.badgeOptions = const [],
     this.filterByOfferCount = false,
+    this.sortOptions = const {},
   });
 
   @override
@@ -25,6 +28,7 @@ class _SearchColumnState extends State<SearchColumn> {
   final controller = TextEditingController();
   final selectedBadges = <String>{};
   int minOffers = 0;
+  String? selectedSort;
   late List<Card> shown;
 
   @override
@@ -40,103 +44,154 @@ class _SearchColumnState extends State<SearchColumn> {
   }
 
   void applyFilters() {
-    final text = controller.text.toLowerCase();
-    setState(() {
-      shown = widget.cards.where((card) {
-        final matchesText = card.title.toLowerCase().contains(text) ||
-            card.subtitle.toLowerCase().contains(text);
-        final matchesBadge =
-            selectedBadges.isEmpty || selectedBadges.contains(card.badge);
-        final matchesCount = card.offerCount >= minOffers;
-        return matchesText && matchesBadge && matchesCount;
-      }).toList();
-    });
+    final query = controller.text.toLowerCase();
+
+    shown = widget.cards.where((card) {
+      final matchesText =
+          card.title.toLowerCase().contains(query) ||
+          card.subtitle.toLowerCase().contains(query);
+      final matchesBadge =
+          selectedBadges.isEmpty || selectedBadges.contains(card.badge);
+      final matchesCount = card.offerCount >= minOffers;
+      return matchesText && matchesBadge && matchesCount;
+    }).toList();
+
+    final compare = widget.sortOptions[selectedSort];
+    if (compare != null) {
+      shown.sort(compare);
+    }
+  }
+
+  void update(StateSetter setSheetState, VoidCallback change) {
+    setSheetState(change);
+    setState(applyFilters);
+  }
+
+  Widget buildSection(String title, Widget content) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          content,
+        ],
+      ),
+    );
+  }
+
+  Widget buildSortFilter(StateSetter setSheetState) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final option in widget.sortOptions.keys)
+          FilterChip(
+            label: Text(option),
+            selected: selectedSort == option,
+            onSelected: (selected) {
+              update(setSheetState, () {
+                selectedSort = selected ? option : null;
+              });
+            },
+          ),
+      ],
+    );
   }
 
   Widget buildBadgeFilter(StateSetter setSheetState) {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
-      children: widget.badgeOptions.map((badge) {
-        return FilterChip(
-          label: Text(badge),
-          selected: selectedBadges.contains(badge),
-          onSelected: (value) {
-            setSheetState(() {
-              if (value) {
-                selectedBadges.add(badge);
-              } else {
-                selectedBadges.remove(badge);
-              }
-            });
-            applyFilters();
-          },
-        );
-      }).toList(),
+      children: [
+        for (final badge in widget.badgeOptions)
+          FilterChip(
+            label: Text(badge),
+            selected: selectedBadges.contains(badge),
+            onSelected: (selected) {
+              update(setSheetState, () {
+                if (selected) {
+                  selectedBadges.add(badge);
+                } else {
+                  selectedBadges.remove(badge);
+                }
+              });
+            },
+          ),
+      ],
     );
   }
 
   Widget buildCountFilter(StateSetter setSheetState) {
-    return Row(
-      children: [
-        const Text("Nombre d'offres minimum"),
-        const Spacer(),
-        IconButton(
-          onPressed: minOffers == 0
-              ? null
-              : () {
-                  setSheetState(() {
-                    minOffers--;
-                  });
-                  applyFilters();
-                },
-          icon: const Icon(Icons.remove),
-        ),
-        Text('$minOffers', style: const TextStyle(fontSize: 16)),
-        IconButton(
-          onPressed: () {
-            setSheetState(() {
-              minOffers++;
-            });
-            applyFilters();
-          },
-          icon: const Icon(Icons.add),
-        ),
-      ],
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Row(
+        children: [
+          const Text(
+            "Nombre d'offres minimum",
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          const Spacer(),
+          IconButton(
+            icon: const Icon(Icons.remove),
+            onPressed: minOffers == 0
+                ? null
+                : () => update(setSheetState, () => minOffers--),
+          ),
+          Text('$minOffers'),
+          IconButton(
+            icon: const Icon(Icons.add),
+            onPressed: () => update(setSheetState, () => minOffers++),
+          ),
+        ],
+      ),
     );
   }
 
   void openFilters() {
     showModalBottomSheet(
       context: context,
-      builder: (sheetContext) {
+      isScrollControlled: true,
+      builder: (context) {
         return StatefulBuilder(
           builder: (context, setSheetState) {
-            return Container(
+            return Padding(
               padding: const EdgeInsets.all(24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Filtres',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  Row(
+                    children: [
+                      const Text(
+                        'Filtres',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const Spacer(),
+                      TextButton(
+                        onPressed: () {
+                          update(setSheetState, () {
+                            selectedBadges.clear();
+                            minOffers = 0;
+                            selectedSort = null;
+                          });
+                        },
+                        child: const Text('Réinitialiser'),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 16),
+                  if (widget.sortOptions.isNotEmpty)
+                    buildSection('Trier par', buildSortFilter(setSheetState)),
                   if (widget.badgeOptions.isNotEmpty)
-                    buildBadgeFilter(setSheetState),
+                    buildSection(
+                      'Statut de la candidature',
+                      buildBadgeFilter(setSheetState),
+                    ),
                   if (widget.filterByOfferCount) buildCountFilter(setSheetState),
-                  const SizedBox(height: 16),
-                  TextButton(
-                    onPressed: () {
-                      setSheetState(() {
-                        selectedBadges.clear();
-                        minOffers = 0;
-                      });
-                      applyFilters();
-                    },
-                    child: const Text('Réinitialiser'),
-                  ),
                 ],
               ),
             );
@@ -148,20 +203,15 @@ class _SearchColumnState extends State<SearchColumn> {
 
   @override
   Widget build(BuildContext context) {
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: BorderSide(color: widget.color, width: 1.5),
-    );
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           widget.label,
           style: TextStyle(
+            color: widget.color,
             fontSize: 20,
             fontWeight: FontWeight.bold,
-            color: widget.color,
           ),
         ),
         const SizedBox(height: 12),
@@ -170,11 +220,16 @@ class _SearchColumnState extends State<SearchColumn> {
             Expanded(
               child: TextField(
                 controller: controller,
-                onSubmitted: (_) => applyFilters(),
+                onSubmitted: (_) => setState(applyFilters),
                 decoration: InputDecoration(
-                  hintText: 'Rechercher',
-                  enabledBorder: border,
-                  focusedBorder: border,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: widget.color, width: 1.5),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: widget.color, width: 1.5),
+                  ),
                 ),
               ),
             ),
@@ -186,7 +241,7 @@ class _SearchColumnState extends State<SearchColumn> {
             const SizedBox(width: 12),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: widget.color),
-              onPressed: applyFilters,
+              onPressed: () => setState(applyFilters),
               child: const Text('Rechercher'),
             ),
           ],
