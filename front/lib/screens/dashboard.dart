@@ -47,7 +47,9 @@ List<Card> buildCompanyCards() {
 }
 
 class DashboardPage extends StatelessWidget {
-  const DashboardPage({super.key});
+  final VoidCallback onSeeApplications;
+
+  const DashboardPage({super.key, required this.onSeeApplications});
 
   @override
   Widget build(BuildContext context) {
@@ -62,27 +64,57 @@ class DashboardPage extends StatelessWidget {
       cards: buildCompanyCards(),
     );
 
+    final buttons = Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: [
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: green),
+          onPressed: () {},
+          child: const Text('Ajouter une entreprise'),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: blue),
+          onPressed: () {},
+          child: const Text('Ajouter une offre'),
+        ),
+        OutlinedButton(
+          onPressed: onSeeApplications,
+          child: const Text('Voir les candidatures'),
+        ),
+      ],
+    );
+
     return Container(
       padding: const EdgeInsets.all(margin),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          if (constraints.maxWidth >= 800) {
-            return Row(
-              children: [
-                Expanded(child: offersColumn),
-                const SizedBox(width: margin),
-                Expanded(child: companiesColumn),
-              ],
-            );
-          }
-          return Column(
-            children: [
-              Expanded(child: offersColumn),
-              const SizedBox(height: margin),
-              Expanded(child: companiesColumn),
-            ],
-          );
-        },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          buttons,
+          const SizedBox(height: margin),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth >= 800) {
+                  return Row(
+                    children: [
+                      Expanded(child: offersColumn),
+                      const SizedBox(width: margin),
+                      Expanded(child: companiesColumn),
+                    ],
+                  );
+                }
+                return Column(
+                  children: [
+                    Expanded(child: offersColumn),
+                    const SizedBox(height: margin),
+                    Expanded(child: companiesColumn),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
