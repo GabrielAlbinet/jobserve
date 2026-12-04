@@ -8,19 +8,33 @@ import '../models/offer.dart';
 import '../style_constants.dart';
 
 class OfferFormPage extends StatefulWidget {
-  const OfferFormPage({super.key});
+  final Offer? offer;
+
+  const OfferFormPage({super.key, this.offer});
 
   @override
   State<OfferFormPage> createState() => _OfferFormPageState();
 }
 
 class _OfferFormPageState extends State<OfferFormPage> {
-  final titleController = TextEditingController();
+  late final TextEditingController titleController;
   Company? selectedCompany;
-  bool isSpeculative = false;
-  bool hasConnection = false;
-  bool hasCorrectDiplomaLevel = false;
-  bool gotJobInterview = false;
+  late bool isSpeculative;
+  late bool hasConnection;
+  late bool hasCorrectDiplomaLevel;
+  late bool gotJobInterview;
+
+  @override
+  void initState() {
+    super.initState();
+    final offer = widget.offer;
+    titleController = TextEditingController(text: offer?.title);
+    selectedCompany = offer?.company;
+    isSpeculative = offer?.isSpeculative ?? false;
+    hasConnection = offer?.hasConnection ?? false;
+    hasCorrectDiplomaLevel = offer?.hasCorrectDiplomaLevel ?? false;
+    gotJobInterview = offer?.gotJobInterview ?? false;
+  }
 
   @override
   void dispose() {
@@ -36,22 +50,35 @@ class _OfferFormPageState extends State<OfferFormPage> {
     final company = selectedCompany;
     if (company == null) return;
 
+    final title = titleController.text.trim();
     final now = DateTime.now();
-    offers.add(
-      Offer(
-        id: nextOfferId(),
-        title: titleController.text.trim(),
-        company: company,
-        rating: 5,
-        probability: 1,
-        isSpeculative: isSpeculative,
-        hasConnection: hasConnection,
-        hasCorrectDiplomaLevel: hasCorrectDiplomaLevel,
-        gotJobInterview: gotJobInterview,
-        createdAt: now,
-        lastUpdatedAt: now,
-      ),
-    );
+    final existing = widget.offer;
+
+    if (existing == null) {
+      offers.add(
+        Offer(
+          id: nextOfferId(),
+          title: title,
+          company: company,
+          rating: 5,
+          probability: 1,
+          isSpeculative: isSpeculative,
+          hasConnection: hasConnection,
+          hasCorrectDiplomaLevel: hasCorrectDiplomaLevel,
+          gotJobInterview: gotJobInterview,
+          createdAt: now,
+          lastUpdatedAt: now,
+        ),
+      );
+    } else {
+      existing.title = title;
+      existing.company = company;
+      existing.isSpeculative = isSpeculative;
+      existing.hasConnection = hasConnection;
+      existing.hasCorrectDiplomaLevel = hasCorrectDiplomaLevel;
+      existing.gotJobInterview = gotJobInterview;
+      existing.lastUpdatedAt = now;
+    }
 
     Navigator.of(context).pop();
   }
@@ -72,7 +99,11 @@ class _OfferFormPageState extends State<OfferFormPage> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(title: const Text('Ajouter une offre')),
+      appBar: AppBar(
+        title: Text(
+          widget.offer == null ? 'Ajouter une offre' : "Modifier l'offre",
+        ),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(margin),
         children: [
@@ -87,6 +118,7 @@ class _OfferFormPageState extends State<OfferFormPage> {
           const SizedBox(height: 16),
           DropdownButtonFormField<Company>(
             isExpanded: true,
+            initialValue: selectedCompany,
             decoration: const InputDecoration(
               labelText: 'Entreprise',
               border: OutlineInputBorder(),

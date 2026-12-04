@@ -1,7 +1,7 @@
 class Company {
   final int id;
-  final String name;
-  final String? city;
+  String name;
+  String? city;
   final DateTime createdAt;
 
   Company({

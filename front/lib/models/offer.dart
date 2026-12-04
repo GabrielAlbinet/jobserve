@@ -3,14 +3,14 @@ import 'company.dart';
 
 class Offer {
   final int id;
-  final String title;
-  final Company company;
+  String title;
+  Company company;
   final int rating;
   final int probability;
-  final bool isSpeculative;
-  final bool hasConnection;
-  final bool hasCorrectDiplomaLevel;
-  final bool gotJobInterview;
+  bool isSpeculative;
+  bool hasConnection;
+  bool hasCorrectDiplomaLevel;
+  bool gotJobInterview;
   final DateTime createdAt;
   DateTime lastUpdatedAt;
   Application? application;

@@ -23,10 +23,12 @@ class _ApplicationsPageState extends State<ApplicationsPage> {
     setState(() {});
   }
 
-  void openDetail(Offer offer) {
-    Navigator.of(context).push(
+  Future<void> openDetail(Offer offer) async {
+    await Navigator.of(context).push(
       MaterialPageRoute(builder: (context) => OfferDetailPage(offer: offer)),
     );
+    if (!mounted) return;
+    setState(() {});
   }
 
   void changeStatus(Offer offer, String status) {

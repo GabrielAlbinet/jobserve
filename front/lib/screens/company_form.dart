@@ -7,15 +7,24 @@ import '../models/company.dart';
 import '../style_constants.dart';
 
 class CompanyFormPage extends StatefulWidget {
-  const CompanyFormPage({super.key});
+  final Company? company;
+
+  const CompanyFormPage({super.key, this.company});
 
   @override
   State<CompanyFormPage> createState() => _CompanyFormPageState();
 }
 
 class _CompanyFormPageState extends State<CompanyFormPage> {
-  final nameController = TextEditingController();
-  final cityController = TextEditingController();
+  late final TextEditingController nameController;
+  late final TextEditingController cityController;
+
+  @override
+  void initState() {
+    super.initState();
+    nameController = TextEditingController(text: widget.company?.name);
+    cityController = TextEditingController(text: widget.company?.city);
+  }
 
   @override
   void dispose() {
@@ -29,16 +38,25 @@ class _CompanyFormPageState extends State<CompanyFormPage> {
   }
 
   void save() {
-    final city = cityController.text.trim();
+    final name = nameController.text.trim();
+    final city = cityController.text.trim().isEmpty
+        ? null
+        : cityController.text.trim();
+    final existing = widget.company;
 
-    companies.add(
-      Company(
-        id: nextCompanyId(),
-        name: nameController.text.trim(),
-        city: city.isEmpty ? null : city,
-        createdAt: DateTime.now(),
-      ),
-    );
+    if (existing == null) {
+      companies.add(
+        Company(
+          id: nextCompanyId(),
+          name: name,
+          city: city,
+          createdAt: DateTime.now(),
+        ),
+      );
+    } else {
+      existing.name = name;
+      existing.city = city;
+    }
 
     Navigator.of(context).pop();
   }
@@ -49,7 +67,13 @@ class _CompanyFormPageState extends State<CompanyFormPage> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(title: const Text('Ajouter une entreprise')),
+      appBar: AppBar(
+        title: Text(
+          widget.company == null
+              ? 'Ajouter une entreprise'
+              : "Modifier l'entreprise",
+        ),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(margin),
         children: [
