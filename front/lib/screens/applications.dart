@@ -1,30 +1,11 @@
-import 'package:material_ui/material_ui.dart' hide Card;
+import 'package:material_ui/material_ui.dart';
 
 import '../fake_data/example_data.dart';
+import '../models/offer.dart';
 import '../style_constants.dart';
-import '../widgets/card.dart';
+import '../widgets/application_card.dart';
 import 'application_form.dart';
 import 'offer_detail.dart';
-
-List<Card> buildApplicationCards(BuildContext context) {
-  return [
-    for (final offer in offers)
-      if (offer.application != null)
-        Card(
-          title: offer.title,
-          subtitle: offer.company.name,
-          badge: offer.application!.status,
-          color: blue,
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => OfferDetailPage(offer: offer),
-              ),
-            );
-          },
-        ),
-  ];
-}
 
 class ApplicationsPage extends StatefulWidget {
   const ApplicationsPage({super.key});
@@ -42,6 +23,35 @@ class _ApplicationsPageState extends State<ApplicationsPage> {
     setState(() {});
   }
 
+  void openDetail(Offer offer) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (context) => OfferDetailPage(offer: offer)),
+    );
+  }
+
+  void changeStatus(Offer offer, String status) {
+    final now = DateTime.now();
+    setState(() {
+      offer.application!.status = status;
+      offer.application!.lastUpdatedAt = now;
+      offer.lastUpdatedAt = now;
+    });
+  }
+
+  List<Widget> buildCards() {
+    return [
+      for (final offer in offers)
+        if (offer.application != null)
+          ApplicationCard(
+            title: offer.title,
+            subtitle: offer.company.name,
+            status: offer.application!.status,
+            onTap: () => openDetail(offer),
+            onStatusChanged: (status) => changeStatus(offer, status),
+          ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -55,9 +65,7 @@ class _ApplicationsPageState extends State<ApplicationsPage> {
             child: const Text('Ajouter une candidature'),
           ),
           const SizedBox(height: margin),
-          Expanded(
-            child: ListView(children: buildApplicationCards(context)),
-          ),
+          Expanded(child: ListView(children: buildCards())),
         ],
       ),
     );
