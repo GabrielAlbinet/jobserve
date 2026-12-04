@@ -3,19 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../fake_data/example_data.dart';
 import '../models/application.dart';
 import '../models/offer.dart';
+import '../probability.dart';
 import '../rating.dart';
 import '../style_constants.dart';
 import '../widgets/confirmation.dart';
 import '../widgets/info.dart';
 import 'offer_form.dart';
-
-const probabilityLabels = [
-  'Peu probable',
-  'Probable',
-  'Très probable',
-  'Extrêmement probable',
-  'Fait',
-];
 
 String formatDate(DateTime date) {
   final day = date.day.toString().padLeft(2, '0');
@@ -89,7 +82,11 @@ class _OfferDetailPageState extends State<OfferDetailPage> {
           Info(label: 'Note saisie', value: '${offer.rating} / 10'),
           Info(label: 'Bonus', value: bonusLabel(offer)),
           Info(label: 'Note finale', value: '${offerScore(offer)} / 10'),
-          Info(label: 'Probabilité', value: probabilityLabels[offer.probability - 1]),
+          Info(
+            label: 'Probabilité',
+            value: '${probabilityLabel(offer)} (${probabilityLevel(offer)}/5)',
+          ),
+          Info(label: 'Critères remplis', value: '${criteriaMet(offer)} sur 4'),
           Info(label: 'Offre spontanée', value: yesNo(offer.isSpeculative)),
           Info(label: "Contact dans l'entreprise", value: yesNo(offer.hasConnection)),
           Info(label: 'Niveau de diplôme adapté', value: yesNo(offer.hasCorrectDiplomaLevel)),
