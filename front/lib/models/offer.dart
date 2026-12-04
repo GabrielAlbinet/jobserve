@@ -12,8 +12,8 @@ class Offer {
   final bool hasCorrectDiplomaLevel;
   final bool gotJobInterview;
   final DateTime createdAt;
-  final DateTime lastUpdatedAt;
-  final Application? application;
+  DateTime lastUpdatedAt;
+  Application? application;
 
   Offer({
     required this.id,
