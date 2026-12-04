@@ -2,8 +2,9 @@ import 'package:material_ui/material_ui.dart' hide Card;
 import '../fake_data/example_data.dart';
 import '../style_constants.dart';
 import '../widgets/card.dart';
+import 'offer_detail.dart';
 
-List<Card> buildApplicationCards() {
+List<Card> buildApplicationCards(BuildContext context) {
   final cards = <Card>[];
   for (final offer in offers) {
     if (offer.application != null) {
@@ -13,6 +14,13 @@ List<Card> buildApplicationCards() {
           subtitle: offer.company.name,
           badge: offer.application!.status,
           color: blue,
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => OfferDetailPage(offer: offer),
+              ),
+            );
+          },
         ),
       );
     }
@@ -36,7 +44,7 @@ class ApplicationsPage extends StatelessWidget {
             child: const Text('Ajouter une candidature'),
           ),
           const SizedBox(height: margin),
-          Expanded(child: ListView(children: buildApplicationCards())),
+          Expanded(child: ListView(children: buildApplicationCards(context))),
         ],
       ),
     );

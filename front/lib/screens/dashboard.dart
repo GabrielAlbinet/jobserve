@@ -1,57 +1,64 @@
 import 'package:material_ui/material_ui.dart' hide Card;
+
 import '../fake_data/example_data.dart';
 import '../models/application.dart';
 import '../style_constants.dart';
 import '../widgets/card.dart';
 import '../widgets/search_column.dart';
+import 'company_detail.dart';
+import 'offer_detail.dart';
 
 int countOffers(int companyId) {
   return offers.where((offer) => offer.company.id == companyId).length;
 }
 
 String offersLabel(int count) {
-  if (count > 1) {
-    return '$count offres';
-  }
-  return '$count offre';
+  return count > 1 ? '$count offres' : '$count offre';
 }
 
-List<Card> buildOfferCards() {
+List<Card> buildOfferCards(BuildContext context) {
   final sortedOffers = List.of(offers);
   sortedOffers.sort((a, b) => b.lastUpdatedAt.compareTo(a.lastUpdatedAt));
 
-  final cards = <Card>[];
-  for (final offer in sortedOffers) {
-    cards.add(
+  return [
+    for (final offer in sortedOffers)
       Card(
         title: offer.title,
         subtitle: offer.company.name,
         badge: offer.application?.status ?? noApplication,
         color: blue,
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => OfferDetailPage(offer: offer),
+            ),
+          );
+        },
       ),
-    );
-  }
-  return cards;
+  ];
 }
 
-List<Card> buildCompanyCards() {
+List<Card> buildCompanyCards(BuildContext context) {
   final sortedCompanies = List.of(companies);
   sortedCompanies.sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-  final cards = <Card>[];
-  for (final company in sortedCompanies) {
-    final count = countOffers(company.id);
-    cards.add(
+  return [
+    for (final company in sortedCompanies)
       Card(
         title: company.name,
         subtitle: company.city ?? 'Ville non renseignée',
-        badge: offersLabel(count),
+        badge: offersLabel(countOffers(company.id)),
         color: green,
-        offerCount: count,
+        offerCount: countOffers(company.id),
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => CompanyDetailPage(company: company),
+            ),
+          );
+        },
       ),
-    );
-  }
-  return cards;
+  ];
 }
 
 class DashboardPage extends StatelessWidget {
@@ -64,13 +71,14 @@ class DashboardPage extends StatelessWidget {
     final offersColumn = SearchColumn(
       label: 'Offres',
       color: blue,
-      cards: buildOfferCards(),
+      cards: buildOfferCards(context),
       badgeOptions: applicationStatuses,
     );
+
     final companiesColumn = SearchColumn(
       label: 'Entreprises',
       color: green,
-      cards: buildCompanyCards(),
+      cards: buildCompanyCards(context),
       filterByOfferCount: true,
     );
 
@@ -107,6 +115,7 @@ class DashboardPage extends StatelessWidget {
               builder: (context, constraints) {
                 if (constraints.maxWidth >= 800) {
                   return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(child: offersColumn),
                       const SizedBox(width: margin),
@@ -117,7 +126,6 @@ class DashboardPage extends StatelessWidget {
                 return Column(
                   children: [
                     Expanded(child: offersColumn),
-                    const SizedBox(height: margin),
                     Expanded(child: companiesColumn),
                   ],
                 );
