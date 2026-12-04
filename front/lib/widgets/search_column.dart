@@ -27,15 +27,9 @@ class SearchColumn extends StatefulWidget {
 class _SearchColumnState extends State<SearchColumn> {
   final controller = TextEditingController();
   final selectedBadges = <String>{};
+  String query = '';
   int minOffers = 0;
   String? selectedSort;
-  late List<Card> shown;
-
-  @override
-  void initState() {
-    super.initState();
-    shown = widget.cards;
-  }
 
   @override
   void dispose() {
@@ -43,10 +37,8 @@ class _SearchColumnState extends State<SearchColumn> {
     super.dispose();
   }
 
-  void applyFilters() {
-    final query = controller.text.toLowerCase();
-
-    shown = widget.cards.where((card) {
+  List<Card> filterCards() {
+    final shown = widget.cards.where((card) {
       final matchesText =
           card.title.toLowerCase().contains(query) ||
           card.subtitle.toLowerCase().contains(query);
@@ -60,11 +52,18 @@ class _SearchColumnState extends State<SearchColumn> {
     if (compare != null) {
       shown.sort(compare);
     }
+    return shown;
+  }
+
+  void search() {
+    setState(() {
+      query = controller.text.toLowerCase();
+    });
   }
 
   void update(StateSetter setSheetState, VoidCallback change) {
     setSheetState(change);
-    setState(applyFilters);
+    setState(() {});
   }
 
   Widget buildSection(String title, Widget content) {
@@ -220,7 +219,7 @@ class _SearchColumnState extends State<SearchColumn> {
             Expanded(
               child: TextField(
                 controller: controller,
-                onSubmitted: (_) => setState(applyFilters),
+                onSubmitted: (_) => search(),
                 decoration: InputDecoration(
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -241,13 +240,13 @@ class _SearchColumnState extends State<SearchColumn> {
             const SizedBox(width: 12),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: widget.color),
-              onPressed: () => setState(applyFilters),
+              onPressed: search,
               child: const Text('Rechercher'),
             ),
           ],
         ),
         const SizedBox(height: 12),
-        Expanded(child: ListView(children: shown)),
+        Expanded(child: ListView(children: filterCards())),
       ],
     );
   }

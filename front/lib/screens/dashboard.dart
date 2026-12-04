@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart' hide Card;
 
 import '../fake_data/example_data.dart';
 import '../models/application.dart';
+import '../models/company.dart';
+import '../models/offer.dart';
 import '../style_constants.dart';
 import '../widgets/card.dart';
 import '../widgets/search_column.dart';
@@ -16,62 +18,73 @@ String offersLabel(int count) {
   return count > 1 ? '$count offres' : '$count offre';
 }
 
-List<Card> buildOfferCards(BuildContext context) {
-  final sortedOffers = List.of(offers);
-  sortedOffers.sort((a, b) => b.lastUpdatedAt.compareTo(a.lastUpdatedAt));
-
-  return [
-    for (final offer in sortedOffers)
-      Card(
-        title: offer.title,
-        subtitle: offer.company.name,
-        badge: offer.application?.status ?? noApplication,
-        color: blue,
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => OfferDetailPage(offer: offer),
-            ),
-          );
-        },
-      ),
-  ];
-}
-
-List<Card> buildCompanyCards(BuildContext context) {
-  final sortedCompanies = List.of(companies);
-  sortedCompanies.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-
-  return [
-    for (final company in sortedCompanies)
-      Card(
-        title: company.name,
-        subtitle: company.city ?? 'Ville non renseignée',
-        badge: offersLabel(countOffers(company.id)),
-        color: green,
-        offerCount: countOffers(company.id),
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => CompanyDetailPage(company: company),
-            ),
-          );
-        },
-      ),
-  ];
-}
-
-class DashboardPage extends StatelessWidget {
+class DashboardPage extends StatefulWidget {
   final VoidCallback onSeeApplications;
 
   const DashboardPage({super.key, required this.onSeeApplications});
+
+  @override
+  State<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends State<DashboardPage> {
+  Future<void> openOffer(Offer offer) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (context) => OfferDetailPage(offer: offer)),
+    );
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  Future<void> openCompany(Company company) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => CompanyDetailPage(company: company),
+      ),
+    );
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  List<Card> buildOfferCards() {
+    final sortedOffers = List.of(offers);
+    sortedOffers.sort((a, b) => b.lastUpdatedAt.compareTo(a.lastUpdatedAt));
+
+    return [
+      for (final offer in sortedOffers)
+        Card(
+          title: offer.title,
+          subtitle: offer.company.name,
+          badge: offer.application?.status ?? noApplication,
+          color: blue,
+          onTap: () => openOffer(offer),
+        ),
+    ];
+  }
+
+  List<Card> buildCompanyCards() {
+    final sortedCompanies = List.of(companies);
+    sortedCompanies.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+    return [
+      for (final company in sortedCompanies)
+        Card(
+          title: company.name,
+          subtitle: company.city ?? 'Ville non renseignée',
+          badge: offersLabel(countOffers(company.id)),
+          color: green,
+          offerCount: countOffers(company.id),
+          onTap: () => openCompany(company),
+        ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
     final offersColumn = SearchColumn(
       label: 'Offres',
       color: blue,
-      cards: buildOfferCards(context),
+      cards: buildOfferCards(),
       badgeOptions: applicationStatuses,
       sortOptions: {
         'Titre (A → Z)': (a, b) =>
@@ -84,7 +97,7 @@ class DashboardPage extends StatelessWidget {
     final companiesColumn = SearchColumn(
       label: 'Entreprises',
       color: green,
-      cards: buildCompanyCards(context),
+      cards: buildCompanyCards(),
       filterByOfferCount: true,
       sortOptions: {
         'Nom (A → Z)': (a, b) =>
@@ -112,7 +125,7 @@ class DashboardPage extends StatelessWidget {
           child: const Text('Ajouter une offre'),
         ),
         OutlinedButton(
-          onPressed: onSeeApplications,
+          onPressed: widget.onSeeApplications,
           child: const Text('Voir les candidatures'),
         ),
       ],
