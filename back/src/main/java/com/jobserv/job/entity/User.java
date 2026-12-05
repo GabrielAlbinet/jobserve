@@ -1,5 +1,7 @@
 package com.jobserv.job.entity;
 
+import com.fasterxml.jackson.annotation.JsonView;
+import com.jobserv.job.view.UserView;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -16,18 +18,23 @@ import java.util.List;
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @JsonView(UserView.Id.class)
     private Long id;
 
     @Column(nullable = false)
+    @JsonView(UserView.Email.class)
     private String email;
 
     @Column(nullable = false)
+    @JsonView(UserView.Firstname.class)
     private String firstname;
 
     @Column(nullable = false)
+    @JsonView(UserView.Lastname.class)
     private String lastname;
 
     @Column(nullable = false)
+    @JsonView(UserView.Username.class)
     private String username;
 
     @Column(nullable = false)
@@ -38,8 +45,10 @@ public class User {
     private LocalDateTime createdAt;
 
     @OneToMany(mappedBy = "user", orphanRemoval = true)
+    @JsonView(UserView.Companies.class)
     private List<Company> companies;
 
     @OneToMany(mappedBy = "user", orphanRemoval = true)
+    @JsonView(UserView.Offers.class)
     private List<Offer> offers;
 }

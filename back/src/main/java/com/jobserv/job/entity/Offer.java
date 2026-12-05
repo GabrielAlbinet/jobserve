@@ -1,5 +1,7 @@
 package com.jobserv.job.entity;
 
+import com.fasterxml.jackson.annotation.JsonView;
+import com.jobserv.job.view.OfferView;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -17,24 +19,31 @@ public class Offer {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @JsonView(OfferView.Id.class)
     private Long id;
 
     @Column(nullable = false)
+    @JsonView(OfferView.Rating.class)
     private Integer rating;
 
     @Column(nullable = false)
+    @JsonView(OfferView.Probability.class)
     private Integer probability;
 
     @Column()
+    @JsonView(OfferView.IsSpeculative.class)
     private Boolean isSpeculative;
 
     @Column()
+    @JsonView(OfferView.HasConnection.class)
     private Boolean hasConnection;
 
     @Column()
+    @JsonView(OfferView.HasCorrectDiplomaLevel.class)
     private Boolean hasCorrectDiplomaLevel;
 
     @Column()
+    @JsonView(OfferView.GotJobInterview.class)
     private Boolean gotJobInterview;
 
     @Column(nullable = false, updatable = false)
@@ -43,6 +52,7 @@ public class Offer {
 
     @Column(nullable = false)
     @UpdateTimestamp
+    @JsonView(OfferView.LastUpdatedAt.class)
     private LocalDateTime lastUpdatedAt;
 
     @ManyToOne(optional = false)
@@ -51,8 +61,10 @@ public class Offer {
 
     @ManyToOne(optional = false)
     @JoinColumn(nullable = false)
+    @JsonView(OfferView.Company.class)
     private Company company;
 
     @OneToOne()
+    @JsonView(OfferView.Application.class)
     private Application application;
 }

@@ -1,5 +1,7 @@
 package com.jobserv.job.entity;
 
+import com.fasterxml.jackson.annotation.JsonView;
+import com.jobserv.job.view.ApplicationView;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -17,9 +19,11 @@ public class Application {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @JsonView(ApplicationView.Id.class)
     private Long id;
 
     @Column(nullable = false)
+    @JsonView(ApplicationView.AppliedForAt.class)
     private LocalDateTime appliedForAt;
 
     @Column(nullable = false, updatable = false)
@@ -28,9 +32,11 @@ public class Application {
 
     @Column(nullable = false)
     @UpdateTimestamp
+    @JsonView(ApplicationView.LastUpdatedAt.class)
     private LocalDateTime lastUpdatedAt;
 
     @ManyToOne(optional = false)
     @JoinColumn(nullable = false)
+    @JsonView(ApplicationView.Status.class)
     private Status status;
 }
