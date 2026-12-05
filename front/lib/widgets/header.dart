@@ -59,7 +59,7 @@ class AppHeader extends StatelessWidget {
                 OutlinedButton.icon(
                   onPressed: () => logout(context),
                   icon: const Icon(Icons.logout),
-                  label: const Text('Déconnexion'),
+                  label: const Text('Se déconnecter'),
                 ),
             ],
           );
