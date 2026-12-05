@@ -5,14 +5,14 @@ import 'navbar.dart';
 class AppHeader extends StatelessWidget {
   final int index;
   final void Function(int) onSelect;
+  final VoidCallback onLogout;
 
-  const AppHeader({super.key, required this.index, required this.onSelect});
-
-  void logout(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Déconnexion bientôt disponible')),
-    );
-  }
+  const AppHeader({
+    super.key,
+    required this.index,
+    required this.onSelect,
+    required this.onLogout,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -52,12 +52,12 @@ class AppHeader extends StatelessWidget {
               const Spacer(),
               if (compact)
                 IconButton(
-                  onPressed: () => logout(context),
+                  onPressed: onLogout,
                   icon: const Icon(Icons.logout),
                 )
               else
                 OutlinedButton.icon(
-                  onPressed: () => logout(context),
+                  onPressed: onLogout,
                   icon: const Icon(Icons.logout),
                   label: const Text('Se déconnecter'),
                 ),
