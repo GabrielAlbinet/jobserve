@@ -1,6 +1,6 @@
 # Jobserve
 
-Jobserve est un agenda d'entreprises et d'offres pour organiser sa recherche d'emploi, réalisé en binôme dans le cadre d'un test technique : un front Flutter (`front/`) et une API Spring Boot (`back/`).
+Jobserve est un agenda d'entreprises et d'offres pour organiser sa recherche d'emploi, réalisé en binôme dans le cadre d'un test technique : un front Flutter (`front/`) retrouvable à jour sur la branche `feat/E1-US01-Front` et une API Spring Boot (`back/`), retrouvable sur la branche `feat/back`.
 
 ## Sommaire
 
