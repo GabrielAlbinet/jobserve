@@ -152,11 +152,12 @@ Le front à jour se trouve sur la branche `feat/E1-US01-Front`. Pour le récupé
 
 ```bash
 git clone https://github.com/GabrielAlbinet/jobserve.git
+git branch
 cd jobserve
 git checkout feat/E1-US01-Front
 ```
 
-Avec Flutter simplement :
+Puis pour lancer avec Flutter simplement :
 
 ```bash
 cd front
@@ -165,7 +166,7 @@ flutter run -d web-server
 
 L'adresse de l'application s'affiche dans le terminal au démarrage.
 
-Avec Docker :
+Et avec Docker :
 
 ```bash
 cd front
