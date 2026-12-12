@@ -47,10 +47,9 @@ public class DataLoaderConfig implements CommandLineRunner {
                 return;
             }
 
-
             for (int i = 0; i < 50; i++) {
                 Offer offer = new Offer();
-
+                offer.setTitle(faker.job().title());
                 offer.setRating(faker.number().numberBetween(1, 6));        // 1 à 5
                 offer.setProbability(faker.number().numberBetween(0, 101)); // 0 à 100
 
@@ -62,7 +61,6 @@ public class DataLoaderConfig implements CommandLineRunner {
                 offer.setUser(users.get(random.nextInt(users.size())));
                 offer.setCompany(companies.get(random.nextInt(companies.size())));
                 offer.setApplication(applications.get(random.nextInt(applications.size())));
-
 
                 offerRepository.save(offer);
             }

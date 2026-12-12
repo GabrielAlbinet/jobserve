@@ -23,6 +23,9 @@ public class Offer {
     private Long id;
 
     @Column(nullable = false)
+    @JsonView(OfferView.Title.class)
+    private String title;
+    @Column(nullable = false)
     @JsonView(OfferView.Rating.class)
     private Integer rating;
 
